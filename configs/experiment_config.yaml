@@ -1,0 +1,66 @@
+# EEG Prosthetic Arm Control — Experiment Configuration
+
+# ── Dataset ──
+dataset:
+  n_subjects: 27
+  n_classes: 4
+  classes: ["fclose", "fopen", "wccw", "wcw"]
+  electrodes: ["C3", "C4", "CZ", "FZ", "PZ"]
+  sampling_rate_hz: 12000
+  recording_duration_s: 60
+  n_images_per_class: 27   # One image per subject
+  total_images: 108
+
+# ── Preprocessing ──
+preprocessing:
+  bandpass_low_hz: 0.5
+  bandpass_high_hz: 100.0
+  notch_freq_hz: 50.0      # Power line (India)
+  artifact_threshold_uv: 100.0
+  filter_order: 4
+
+# ── Texture Generation ──
+texture:
+  method: "amplitude_map"  # amplitude_map | spectrogram
+  image_sizes:
+    - [224, 224]   # VGG-16/19, GoogLeNet, ResNet, MobileNet, ShuffleNet, DenseNet
+    - [227, 227]   # AlexNet
+    - [299, 299]   # Inception, Xception
+
+# ── Hyperparameter Grid (from paper) ──
+hyperparameter_grid:
+  train_splits: [0.60, 0.70, 0.75, 0.80, 0.85]
+  optimizers: ["sgdm", "adam", "rmsprop"]
+  learning_rates: [0.1, 0.01, 0.001, 0.0001]
+  batch_sizes: [10, 32, 64, 128]
+  epochs: [5, 10, 15, 20]
+
+# ── Best Configuration (VGG-16, paper result) ──
+best_config:
+  architecture: vgg16
+  train_split: 0.80
+  optimizer: sgdm
+  learning_rate: 0.0001
+  batch_size: 32
+  epochs: 20
+  val_accuracy: 95.0
+
+# ── Transfer Learning ──
+transfer_learning:
+  pretrained: true           # ImageNet weights
+  freeze_backbone: true      # Only fine-tune classifier head
+  momentum: 0.9              # For SGDM
+  weight_decay: 0.0001
+
+# ── MLflow ──
+mlflow:
+  experiment_name: "eeg_cnn_prosthetic"
+  tracking_uri: "mlruns/"
+
+# ── Paths ──
+paths:
+  raw_eeg: "data/raw_eeg/"
+  processed: "data/processed/"
+  texture_images: "data/texture_images/"
+  results: "results/"
+  models: "results/models/"
